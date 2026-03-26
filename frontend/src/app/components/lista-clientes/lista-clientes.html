@@ -1,0 +1,74 @@
+<h2>Clientes</h2>
+
+<div class="segmented-control">
+  <button
+    [class.ativo]="filtroAtivo() === 'ativos'"
+    (click)="alterarFiltro('ativos')">
+    Ativos
+  </button>
+  <button
+    [class.ativo]="filtroAtivo() === 'todos'"
+    (click)="alterarFiltro('todos')">
+    Todos
+  </button>
+  <button
+    [class.ativo]="filtroAtivo() === 'inativos'"
+    (click)="alterarFiltro('inativos')">
+    Inativos
+  </button>
+</div>
+
+@if (erro()) {
+  <p class="erro">{{ erro() }}</p>
+}
+
+@if (carregando()) {
+  <div class="spinner-container">
+    <div class="spinner" role="status" aria-label="Carregando"></div>
+  </div>
+} @else {
+  <div class="tabela-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nome</th>
+          <th>Email</th>
+          <th>Tipo</th>
+          <th>Criado em</th>
+          <th>Status</th>
+          <th>Acoes</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cliente of clientes(); track cliente.id) {
+          <tr>
+            <td>{{ cliente.id }}</td>
+            <td>{{ cliente.nome }}</td>
+            <td>{{ cliente.email }}</td>
+            <td class="centro">{{ cliente.tipo }}</td>
+            <td class="centro">{{ cliente.criado_em | date:"dd/MM/yyyy" }}</td>
+            <td class="centro">
+              @if (cliente.ativo) {
+                <span class="badge badge-ativo">Ativo</span>
+              } @else {
+                <span class="badge badge-inativo">Inativo</span>
+              }
+            </td>
+            <td class="centro">
+              @if (cliente.ativo) {
+                <button class="btn-inativar" (click)="inativar(cliente.id)">Inativar</button>
+              } @else {
+                <button class="btn-reativar" (click)="reativar(cliente.id)">Reativar</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="empty-state">Nenhum cliente encontrado.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
