@@ -1,6 +1,9 @@
 from django.urls import path
-from .views import lista_clientes
+
+from . import views
 
 urlpatterns = [
-    path("", lista_clientes, name="lista_clientes"),
+    path("", views.listar_clientes, name="listar_clientes"),
+    path("<int:pk>/inativar/", views.inativar_cliente, name="inativar_cliente"),
+    path("<int:pk>/reativar/", views.reativar_cliente, name="reativar_cliente"),
 ]
