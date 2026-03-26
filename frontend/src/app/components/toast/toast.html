@@ -1,0 +1,13 @@
+<div class="toast-container" aria-live="polite" aria-atomic="true">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast" [class.removing]="toast.removendo"
+         [class.toast-success]="toast.tipo === 'success'"
+         [class.toast-error]="toast.tipo === 'error'"
+         [class.toast-info]="toast.tipo === 'info'"
+         role="alert">
+      {{ toast.mensagem }}
+      <button class="toast-close" (click)="toastService.remover(toast.id)" aria-label="Fechar">&times;</button>
+      <div class="toast-progress"></div>
+    </div>
+  }
+</div>

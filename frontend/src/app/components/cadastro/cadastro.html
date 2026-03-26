@@ -1,0 +1,103 @@
+<div class="auth-brand">MBWeb</div>
+<div class="auth-subtitle">Teste Pratico</div>
+
+<div class="auth-card">
+  <h2>Criar Conta</h2>
+
+  <form [formGroup]="formulario" (ngSubmit)="criarConta()">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input id="username" type="text" formControlName="username"
+        placeholder="seu.usuario"
+        [class.error]="formSubmetido() && formulario.get('username')?.invalid" />
+      @if (formSubmetido() && formulario.get('username')?.hasError('required')) {
+        <div class="form-error">Campo obrigatorio.</div>
+      }
+      @if (formulario.get('username')?.hasError('backend')) {
+        <div class="form-error">{{ formulario.get('username')?.getError('backend') }}</div>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="senha">Senha</label>
+      <div class="input-senha-wrapper">
+        <input id="senha" [type]="senhaVisivel() ? 'text' : 'password'"
+          formControlName="senha" placeholder="........"
+          [class.error]="formSubmetido() && formulario.get('senha')?.invalid" />
+        <button type="button" class="btn-eye"
+          (click)="senhaVisivel.set(!senhaVisivel())"
+          [attr.aria-label]="senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'">
+          @if (senhaVisivel()) {
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          } @else {
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          }
+        </button>
+      </div>
+      @if (formSubmetido() && formulario.get('senha')?.hasError('required')) {
+        <div class="form-error">Campo obrigatorio.</div>
+      }
+      @if (formulario.get('senha')?.hasError('backend')) {
+        <div class="form-error">{{ formulario.get('senha')?.getError('backend') }}</div>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="confirmarSenha">Confirmar Senha</label>
+      <div class="input-senha-wrapper">
+        <input id="confirmarSenha" [type]="confirmarSenhaVisivel() ? 'text' : 'password'"
+          formControlName="confirmarSenha" placeholder="........"
+          [class.error]="formSubmetido() && (formulario.get('confirmarSenha')?.hasError('required') || formulario.hasError('senhasNaoConferem'))" />
+        <button type="button" class="btn-eye"
+          (click)="confirmarSenhaVisivel.set(!confirmarSenhaVisivel())"
+          [attr.aria-label]="confirmarSenhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'">
+          @if (confirmarSenhaVisivel()) {
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          } @else {
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          }
+        </button>
+      </div>
+      @if (formSubmetido() && formulario.get('confirmarSenha')?.hasError('required')) {
+        <div class="form-error">Campo obrigatorio.</div>
+      }
+      @if (formSubmetido() && formulario.hasError('senhasNaoConferem') && !formulario.get('confirmarSenha')?.hasError('required')) {
+        <div class="form-error">Senhas nao conferem.</div>
+      }
+    </div>
+
+    <button type="submit" class="btn-primary" [disabled]="enviando()"
+      [class.enviando]="enviando()">
+      @if (enviando()) {
+        <span class="spinner"></span>
+        Criando conta...
+      } @else {
+        Criar Conta
+      }
+    </button>
+  </form>
+
+  <div class="auth-link">
+    Ja tem conta? <a routerLink="/login">Entrar</a>
+  </div>
+</div>

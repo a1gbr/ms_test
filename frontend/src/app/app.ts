@@ -1,10 +1,11 @@
 import { Component } from "@angular/core";
-import { ListaClientes } from "./components/lista-clientes/lista-clientes";
+import { RouterOutlet } from "@angular/router";
+import { ToastComponent } from "./components/toast/toast";
 
 @Component({
   selector: "app-root",
   standalone: true,
-  imports: [ListaClientes],
+  imports: [RouterOutlet, ToastComponent],
   templateUrl: "./app.html",
   styleUrl: "./app.css",
 })
