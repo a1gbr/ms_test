@@ -51,6 +51,7 @@ staticfiles/
 # Environments
 .env
 .env.*
+!.env.example
 .venv/
 venv/
 env/
@@ -75,3 +76,25 @@ dmypy.json
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Working docs
+idea.md
+*.draft.md
+notas.md
+docs/
+competitor_project/
+
+# AI tooling artifacts
+.claude/
+.planning/
+CLAUDE.md
+.cursorrules
+.aider*
+
+# Deployment / infra (handled outside repo)
+Dockerfile
+docker-compose*.yml
+nginx*.conf
+Procfile
+fly.toml
+render.yaml

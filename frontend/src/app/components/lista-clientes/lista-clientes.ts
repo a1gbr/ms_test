@@ -24,16 +24,10 @@ export class ListaClientes implements OnInit {
   carregarClientes() {
     this.carregando.set(true);
     this.erro.set("");
-    const filtro = this.filtroAtivo();
-    const incluirTodos = filtro === "todos" || filtro === "inativos";
 
-    this.clienteService.listar(incluirTodos).subscribe({
+    this.clienteService.listar(this.filtroAtivo()).subscribe({
       next: (data) => {
-        if (filtro === "inativos") {
-          this.clientes.set(data.filter((c) => !c.ativo));
-        } else {
-          this.clientes.set(data);
-        }
+        this.clientes.set(data);
         this.carregando.set(false);
       },
       error: () => {

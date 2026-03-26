@@ -17,9 +17,9 @@ export class ClienteService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/api/clientes`;
 
-  listar(incluirTodos = false): Observable<Cliente[]> {
-    const url = incluirTodos ? `${this.apiUrl}/?ativo=todos` : `${this.apiUrl}/`;
-    return this.http.get<Cliente[]>(url);
+  listar(filtro: "ativos" | "todos" | "inativos" = "ativos"): Observable<Cliente[]> {
+    const params = filtro === "ativos" ? "" : `?ativo=${filtro === "todos" ? "todos" : "false"}`;
+    return this.http.get<Cliente[]>(`${this.apiUrl}/${params}`);
   }
 
   inativar(id: number): Observable<Cliente> {

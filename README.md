@@ -66,13 +66,91 @@ Implementar a funcionalidade de **inativação de clientes**, fazendo com que cl
 
 ---
 
-## 5. Bônus inicial:
+## 5. Como rodar o projeto
 
-```python
-## Como rodar o projeto
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install django
 python manage.py migrate
 python manage.py runserver
+```
+
+---
+
+## 6. O que foi implementado
+
+### Funcionalidades
+
+- Campo `ativo` no model `Cliente` com `BooleanField(default=True)`
+- QuerySet customizado com metodos `ativos()` e `inativos()`
+- API REST com Django Rest Framework:
+  - Listagem de clientes ativos por padrao
+  - Filtro `?ativo=todos` para exibir todos
+  - Endpoints dedicados para inativar e reativar
+- Frontend Angular consumindo a API:
+  - Tabela com listagem de clientes
+  - Filtro por status (Ativos / Todos / Inativos)
+  - Botoes de inativar/reativar por linha
+  - Badge visual de status (ativo/inativo)
+  - Indicador de carregamento
+- 11 testes automatizados cobrindo model, admin, API e seed
+
+### Decisoes tomadas
+
+- Campo `ativo` com `BooleanField(default=True)`
+- Endpoints dedicados `/inativar/` e `/reativar/`
+- Sem paginacao
+- `AllowAny` nos endpoints
+
+### Observacoes
+
+- Python 3.14, Django 6.0, DRF 3.17, Angular 21
+- SQLite como banco padrao para desenvolvimento local (zero config)
+- Node 18.19+ necessario para o Angular CLI
+- 11 testes automatizados (model, admin, API, seed) executando em ~0.06s
+
+### Endpoints da API
+
+| Metodo | Endpoint | Descricao |
+|--------|----------|-----------|
+| GET | `/api/clientes/` | Lista clientes ativos |
+| GET | `/api/clientes/?ativo=todos` | Lista todos os clientes |
+| GET | `/api/clientes/?ativo=false` | Lista clientes inativos |
+| POST | `/api/clientes/{id}/inativar/` | Inativa um cliente |
+| POST | `/api/clientes/{id}/reativar/` | Reativa um cliente |
+
+### Como rodar
+
+**Backend:**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_clientes
+python manage.py runserver
+```
+
+Acesse: http://localhost:8000/api/clientes/
+
+> Para usar PostgreSQL, defina a variavel `DATABASE_URL` (ex: `postgres://user:pass@localhost:5432/ms_test`). Sem ela, o projeto usa SQLite automaticamente.
+
+**Frontend:**
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+Acesse: http://localhost:4200
+
+**Testes:**
+
+```bash
+python manage.py test -v2
+```
+
+<!-- END SECTION 6 -->
