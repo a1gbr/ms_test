@@ -82,43 +82,56 @@ python manage.py runserver
 
 ### Funcionalidades
 
+**Backend**
+
 - Campo `ativo` no model `Cliente` com `BooleanField(default=True)`
 - QuerySet customizado com metodos `ativos()` e `inativos()`
-- API REST com Django Rest Framework:
-  - Listagem de clientes ativos por padrao
-  - Filtro `?ativo=todos` para exibir todos
-  - Endpoints dedicados para inativar e reativar
-- Frontend Angular consumindo a API:
-  - Tabela com listagem de clientes
-  - Filtro por status (Ativos / Todos / Inativos)
-  - Botoes de inativar/reativar por linha
-  - Badge visual de status (ativo/inativo)
-  - Indicador de carregamento
-- 11 testes automatizados cobrindo model, admin, API e seed
+- Autenticacao via `django-allauth[headless]`: login, cadastro e logout retornam/invalidam um session token
+- Todos os endpoints de clientes protegidos com `IsAuthenticated` no DRF
+- CRUD completo de clientes: listar, criar, detalhar, atualizar, inativar e reativar
+- Filtros na listagem: `?ativo=todos` e `?ativo=false`
+- 24 testes automatizados cobrindo model, admin, API, seed, autenticacao e CRUD
+
+**Frontend Angular**
+
+- Tela de login e tela de cadastro com validacao de campos e tratamento de erros do backend
+- Guard de rotas: redireciona para `/login` se nao autenticado
+- Interceptor HTTP: adiciona o session token automaticamente em todas as requisicoes
+- Lista de clientes com topbar (logout), skeleton loading e estado de erro
+- Formulario de cliente reutilizavel nos modos criar e editar
+- Sistema de toast para feedback de acoes (sucesso e erro)
 
 ### Decisoes tomadas
 
-- Campo `ativo` com `BooleanField(default=True)`
-- Endpoints dedicados `/inativar/` e `/reativar/`
-- Sem paginacao
-- `AllowAny` nos endpoints
+- **Session token no header `x-session-token`**: o `django-allauth[headless]` emite um token por sessao que o Angular intercepta e envia em cada requisicao; sem cookies, sem CSRF
+- **`IsAuthenticated` global no DRF**: aplicado via `DEFAULT_PERMISSION_CLASSES` para proteger todos os endpoints sem repetir a anotacao em cada view
+- **Guard retorna `UrlTree`**: padrao recomendado pelo Angular — evita efeitos colaterais de chamar `router.navigate()` dentro do guard
+- **Formulario unico para criar e editar**: `FormClienteComponent` detecta o `id` na rota para escolher entre POST (criar) e PUT (editar)
+- **`SessionTokenAuthentication`**: subclasse de `XSessionTokenAuthentication` do allauth que sobrescreve apenas `authenticate_header()` para forcar HTTP 401 em vez de 403 para clientes nao autenticados
 
 ### Observacoes
 
-- Python 3.14, Django 6.0, DRF 3.17, Angular 21
+- Python 3.14, Django 6.0, DRF 3.17, django-allauth 65.15, Angular 21
 - SQLite como banco padrao para desenvolvimento local (zero config)
 - Node 18.19+ necessario para o Angular CLI
-- 11 testes automatizados (model, admin, API, seed) executando em ~0.06s
+- 24 testes automatizados executando em ~0.1s
 
 ### Endpoints da API
 
-| Metodo | Endpoint | Descricao |
-|--------|----------|-----------|
-| GET | `/api/clientes/` | Lista clientes ativos |
-| GET | `/api/clientes/?ativo=todos` | Lista todos os clientes |
-| GET | `/api/clientes/?ativo=false` | Lista clientes inativos |
-| POST | `/api/clientes/{id}/inativar/` | Inativa um cliente |
-| POST | `/api/clientes/{id}/reativar/` | Reativa um cliente |
+| Metodo | Endpoint | Autenticacao | Descricao |
+|--------|----------|--------------|-----------|
+| POST | `/_allauth/app/v2/auth/login` | — | Login (retorna session token) |
+| POST | `/_allauth/app/v2/auth/signup` | — | Cadastro |
+| GET | `/_allauth/app/v2/auth/session` | token | Sessao atual |
+| DELETE | `/_allauth/app/v2/auth/session` | token | Logout |
+| GET | `/api/clientes/` | token | Lista clientes ativos |
+| GET | `/api/clientes/?ativo=todos` | token | Lista todos os clientes |
+| GET | `/api/clientes/?ativo=false` | token | Lista clientes inativos |
+| POST | `/api/clientes/` | token | Cria novo cliente |
+| GET | `/api/clientes/{id}/` | token | Detalha um cliente |
+| PUT | `/api/clientes/{id}/` | token | Atualiza um cliente |
+| POST | `/api/clientes/{id}/inativar/` | token | Inativa um cliente |
+| POST | `/api/clientes/{id}/reativar/` | token | Reativa um cliente |
 
 ### Como rodar
 
@@ -135,7 +148,24 @@ python manage.py runserver
 
 Acesse: http://localhost:8000/api/clientes/
 
-> Para usar PostgreSQL, defina a variavel `DATABASE_URL` (ex: `postgres://user:pass@localhost:5432/ms_test`). Sem ela, o projeto usa SQLite automaticamente.
+**PostgreSQL (opcional):**
+
+Por padrao o projeto usa SQLite (zero config). Para usar PostgreSQL, crie o banco e defina `DATABASE_URL`:
+
+```bash
+# Criar banco no PostgreSQL
+psql -U postgres -c "CREATE DATABASE ms_test;"
+
+# Definir variavel de ambiente (ou adicionar no .env)
+export DATABASE_URL=postgres://postgres:senha@localhost:5432/ms_test
+
+# Rodar migracoes e seed normalmente
+python manage.py migrate
+python manage.py seed_clientes
+python manage.py runserver
+```
+
+> Sem `DATABASE_URL`, o projeto usa SQLite automaticamente.
 
 **Frontend:**
 
