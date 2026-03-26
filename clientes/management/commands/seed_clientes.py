@@ -3,16 +3,28 @@ from django.core.management.base import BaseCommand
 from clientes.models import Cliente, TipoCliente
 
 CLIENTES_INICIAIS = [
-    {"nome": "Ana", "email": "ana@email.com", "tipo": TipoCliente.PESSOA_FISICA},
-    {"nome": "Bruno", "email": "bruno@email.com", "tipo": TipoCliente.PESSOA_FISICA},
-    {"nome": "Carlos", "email": "carlos@email.com", "tipo": TipoCliente.PESSOA_JURIDICA},
-    {"nome": "Daniela", "email": "daniela@email.com", "tipo": TipoCliente.PESSOA_FISICA},
-    {"nome": "Eduardo", "email": "eduardo@email.com", "tipo": TipoCliente.PESSOA_JURIDICA},
-    {"nome": "Fernanda", "email": "fernanda@email.com", "tipo": TipoCliente.PESSOA_FISICA},
-    {"nome": "Gustavo", "email": "gustavo@email.com", "tipo": TipoCliente.PESSOA_JURIDICA},
-    {"nome": "Helena", "email": "helena@email.com", "tipo": TipoCliente.VIP},
-    {"nome": "Igor", "email": "igor@email.com", "tipo": TipoCliente.PESSOA_FISICA},
-    {"nome": "Juliana", "email": "juliana@email.com", "tipo": TipoCliente.VIP},
+    {"nome": "Ana Souza", "email": "ana.souza@email.com", "tipo": TipoCliente.PESSOA_FISICA, "ativo": True},
+    {"nome": "Bruno Ferreira", "email": "bruno.ferreira@email.com", "tipo": TipoCliente.PESSOA_JURIDICA, "ativo": True},
+    {"nome": "Carla Mendes", "email": "carla.mendes@email.com", "tipo": TipoCliente.PESSOA_FISICA, "ativo": True},
+    {"nome": "Daniel Oliveira", "email": "daniel.oliveira@email.com", "tipo": TipoCliente.PESSOA_JURIDICA, "ativo": True},
+    {"nome": "Elaine Costa", "email": "elaine.costa@email.com", "tipo": TipoCliente.VIP, "ativo": True},
+    {"nome": "Felipe Almeida", "email": "felipe.almeida@email.com", "tipo": TipoCliente.PESSOA_FISICA, "ativo": True},
+    {"nome": "Gabriela Santos", "email": "gabriela.santos@email.com", "tipo": TipoCliente.PESSOA_JURIDICA, "ativo": False},
+    {"nome": "Hugo Pereira", "email": "hugo.pereira@email.com", "tipo": TipoCliente.PESSOA_FISICA, "ativo": True},
+    {"nome": "Isabela Lima", "email": "isabela.lima@email.com", "tipo": TipoCliente.VIP, "ativo": True},
+    {"nome": "Joao Barbosa", "email": "joao.barbosa@email.com", "tipo": TipoCliente.PESSOA_FISICA, "ativo": False},
+    {"nome": "Karen Ribeiro", "email": "karen.ribeiro@email.com", "tipo": TipoCliente.PESSOA_JURIDICA, "ativo": True},
+    {"nome": "Lucas Martins", "email": "lucas.martins@email.com", "tipo": TipoCliente.PESSOA_FISICA, "ativo": True},
+    {"nome": "Mariana Cardoso", "email": "mariana.cardoso@email.com", "tipo": TipoCliente.VIP, "ativo": False},
+    {"nome": "Nicolas Araujo", "email": "nicolas.araujo@email.com", "tipo": TipoCliente.PESSOA_JURIDICA, "ativo": True},
+    {"nome": "Olivia Nascimento", "email": "olivia.nascimento@email.com", "tipo": TipoCliente.PESSOA_FISICA, "ativo": True},
+    {"nome": "Paulo Goncalves", "email": "paulo.goncalves@email.com", "tipo": TipoCliente.PESSOA_JURIDICA, "ativo": False},
+    {"nome": "Rafaela Teixeira", "email": "rafaela.teixeira@email.com", "tipo": TipoCliente.PESSOA_FISICA, "ativo": True},
+    {"nome": "Samuel Correia", "email": "samuel.correia@email.com", "tipo": TipoCliente.VIP, "ativo": True},
+    {"nome": "Tatiana Rocha", "email": "tatiana.rocha@email.com", "tipo": TipoCliente.PESSOA_FISICA, "ativo": False},
+    {"nome": "Vinicius Dias", "email": "vinicius.dias@email.com", "tipo": TipoCliente.PESSOA_JURIDICA, "ativo": True},
+    {"nome": "Yasmin Moreira", "email": "yasmin.moreira@email.com", "tipo": TipoCliente.PESSOA_FISICA, "ativo": False},
+    {"nome": "Wagner Campos", "email": "wagner.campos@email.com", "tipo": TipoCliente.VIP, "ativo": True},
 ]
 
 
@@ -29,6 +41,7 @@ class Command(BaseCommand):
                 defaults={
                     "nome": item["nome"],
                     "tipo": item["tipo"],
+                    "ativo": item["ativo"],
                 },
             )
 
@@ -43,6 +56,9 @@ class Command(BaseCommand):
             if cliente.tipo != item["tipo"]:
                 cliente.tipo = item["tipo"]
                 fields_to_update.append("tipo")
+            if cliente.ativo != item["ativo"]:
+                cliente.ativo = item["ativo"]
+                fields_to_update.append("ativo")
 
             if fields_to_update:
                 cliente.save(update_fields=fields_to_update)

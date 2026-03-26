@@ -7,6 +7,14 @@ class TipoCliente(models.TextChoices):
     VIP = "VIP", "VIP"
 
 
+class ClienteQuerySet(models.QuerySet):
+    def ativos(self):
+        return self.filter(ativo=True)
+
+    def inativos(self):
+        return self.filter(ativo=False)
+
+
 class Cliente(models.Model):
     nome = models.CharField(max_length=150)
     email = models.EmailField(unique=True)
@@ -15,7 +23,10 @@ class Cliente(models.Model):
         choices=TipoCliente.choices,
         default=TipoCliente.PESSOA_FISICA,
     )
+    ativo = models.BooleanField(default=True)
     criado_em = models.DateTimeField(auto_now_add=True)
+
+    objects = ClienteQuerySet.as_manager()
 
     class Meta:
         ordering = ["nome"]
