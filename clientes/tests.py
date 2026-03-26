@@ -84,6 +84,27 @@ class ClienteApiTests(TestCase):
         response = self.api_client.post(reverse("inativar_cliente", args=[9999]))
         self.assertEqual(response.status_code, 404)
 
+    def test_listagem_filtra_apenas_inativos(self):
+        response = self.api_client.get(reverse("listar_clientes"), {"ativo": "false"})
+        self.assertEqual(response.status_code, 200)
+        nomes = [c["nome"] for c in response.data]
+        self.assertIn("Bob", nomes)
+        self.assertNotIn("Ana", nomes)
+
+    def test_listagem_ativos_explicito(self):
+        response = self.api_client.get(reverse("listar_clientes"), {"ativo": "true"})
+        self.assertEqual(response.status_code, 200)
+        nomes = [c["nome"] for c in response.data]
+        self.assertIn("Ana", nomes)
+        self.assertNotIn("Bob", nomes)
+
+    def test_listagem_parametro_invalido_retorna_ativos(self):
+        response = self.api_client.get(reverse("listar_clientes"), {"ativo": "xyz"})
+        self.assertEqual(response.status_code, 200)
+        nomes = [c["nome"] for c in response.data]
+        self.assertIn("Ana", nomes)
+        self.assertNotIn("Bob", nomes)
+
 
 class SeedClientesCommandTests(TestCase):
     def test_seed_cria_clientes_e_eh_idempotente(self):
