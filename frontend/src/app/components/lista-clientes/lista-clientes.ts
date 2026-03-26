@@ -1,16 +1,20 @@
 import { Component, signal, inject, OnInit } from "@angular/core";
 import { DatePipe } from "@angular/common";
+import { RouterLink } from "@angular/router";
 import { ClienteService, Cliente } from "../../services/cliente.service";
+import { TopbarComponent } from "../topbar/topbar";
+import { ToastService } from "../../services/toast.service";
 
 @Component({
   selector: "app-lista-clientes",
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink, TopbarComponent],
   templateUrl: "./lista-clientes.html",
   styleUrl: "./lista-clientes.css",
 })
 export class ListaClientes implements OnInit {
   private clienteService = inject(ClienteService);
+  private toastService = inject(ToastService);
 
   clientes = signal<Cliente[]>([]);
   carregando = signal(true);
@@ -31,8 +35,9 @@ export class ListaClientes implements OnInit {
         this.carregando.set(false);
       },
       error: () => {
-        this.erro.set("Erro ao carregar clientes. Verifique se o servidor esta rodando.");
+        this.erro.set("Erro ao carregar clientes.");
         this.carregando.set(false);
+        this.toastService.mostrar("Erro ao carregar clientes.", "error");
       },
     });
   }
@@ -44,15 +49,25 @@ export class ListaClientes implements OnInit {
 
   inativar(id: number) {
     this.clienteService.inativar(id).subscribe({
-      next: () => this.carregarClientes(),
-      error: () => this.erro.set("Erro ao carregar clientes. Verifique se o servidor esta rodando."),
+      next: () => {
+        this.toastService.mostrar("Cliente inativado com sucesso.", "success");
+        this.carregarClientes();
+      },
+      error: () => {
+        this.toastService.mostrar("Erro ao inativar cliente.", "error");
+      },
     });
   }
 
   reativar(id: number) {
     this.clienteService.reativar(id).subscribe({
-      next: () => this.carregarClientes(),
-      error: () => this.erro.set("Erro ao carregar clientes. Verifique se o servidor esta rodando."),
+      next: () => {
+        this.toastService.mostrar("Cliente reativado com sucesso.", "success");
+        this.carregarClientes();
+      },
+      error: () => {
+        this.toastService.mostrar("Erro ao reativar cliente.", "error");
+      },
     });
   }
 }

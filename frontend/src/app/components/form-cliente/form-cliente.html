@@ -1,0 +1,90 @@
+<app-topbar />
+
+<a routerLink="/clientes" class="back-link">&#8592; Voltar para lista</a>
+
+<div class="page-header">
+  <h1>{{ modoEdicao() ? "Editar Cliente" : "Novo Cliente" }}</h1>
+</div>
+
+@if (carregando()) {
+  <div class="form-card">
+    <div class="form-group">
+      <div class="skeleton-block skeleton-label"></div>
+      <div class="skeleton-block skeleton-input"></div>
+    </div>
+    <div class="form-group">
+      <div class="skeleton-block skeleton-label"></div>
+      <div class="skeleton-block skeleton-input"></div>
+    </div>
+    <div class="form-group">
+      <div class="skeleton-block skeleton-label"></div>
+      <div class="skeleton-block skeleton-input"></div>
+    </div>
+  </div>
+} @else {
+  <div class="form-card">
+    <form [formGroup]="form" (ngSubmit)="salvar()">
+      <div class="form-group">
+        <label for="nome">Nome</label>
+        <input
+          type="text"
+          id="nome"
+          formControlName="nome"
+          placeholder="Nome completo"
+          [class.error]="form.get('nome')?.touched && form.get('nome')?.invalid"
+          aria-required="true"
+        >
+        @if (form.get("nome")?.touched && form.get("nome")?.hasError("required")) {
+          <div class="form-error">Campo obrigatorio.</div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          placeholder="email@exemplo.com"
+          [class.error]="form.get('email')?.touched && form.get('email')?.invalid"
+          aria-required="true"
+        >
+        @if (form.get("email")?.touched && form.get("email")?.hasError("required")) {
+          <div class="form-error">Campo obrigatorio.</div>
+        }
+        @if (form.get("email")?.hasError("duplicado")) {
+          <div class="form-error">Email ja cadastrado.</div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="tipo">Tipo</label>
+        <select
+          id="tipo"
+          formControlName="tipo"
+          [class.error]="form.get('tipo')?.touched && form.get('tipo')?.invalid"
+          aria-required="true"
+        >
+          <option value="" disabled>Selecione...</option>
+          <option value="PF">Pessoa Fisica</option>
+          <option value="PJ">Pessoa Juridica</option>
+          <option value="VIP">VIP</option>
+        </select>
+        @if (form.get("tipo")?.touched && form.get("tipo")?.hasError("required")) {
+          <div class="form-error">Campo obrigatorio.</div>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="salvando()"
+        >
+          {{ salvando() ? "Salvando..." : "Salvar" }}
+        </button>
+        <a routerLink="/clientes" class="btn btn-outline">Cancelar</a>
+      </div>
+    </form>
+  </div>
+}

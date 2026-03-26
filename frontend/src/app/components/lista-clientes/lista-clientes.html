@@ -1,4 +1,9 @@
-<h2>Clientes</h2>
+<app-topbar />
+
+<div class="page-header">
+  <h2>Clientes</h2>
+  <a routerLink="/clientes/novo" class="btn btn-primary">+ Novo Cliente</a>
+</div>
 
 <div class="segmented-control">
   <button
@@ -18,17 +23,43 @@
   </button>
 </div>
 
-@if (erro()) {
-  <p class="erro">{{ erro() }}</p>
-}
-
 @if (carregando()) {
-  <div class="spinner-container">
-    <div class="spinner" role="status" aria-label="Carregando"></div>
+  <div class="table-wrapper">
+    <table aria-label="Carregando clientes">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nome</th>
+          <th>Email</th>
+          <th>Tipo</th>
+          <th>Criado em</th>
+          <th>Status</th>
+          <th>Acoes</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of [1,2,3,4,5]; track i) {
+          <tr class="skeleton-row">
+            <td><div class="skeleton-block" style="width: 24px"></div></td>
+            <td><div class="skeleton-block" style="width: 70%"></div></td>
+            <td><div class="skeleton-block" style="width: 80%"></div></td>
+            <td><div class="skeleton-block" style="width: 36px"></div></td>
+            <td><div class="skeleton-block" style="width: 60%"></div></td>
+            <td><div class="skeleton-block" style="width: 48px"></div></td>
+            <td><div class="skeleton-block" style="width: 120px"></div></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (erro()) {
+  <div class="error-state">
+    <p>Erro ao carregar clientes.</p>
+    <button class="btn btn-outline" (click)="carregarClientes()">Tentar Novamente</button>
   </div>
 } @else {
-  <div class="tabela-wrapper">
-    <table>
+  <div class="table-wrapper">
+    <table aria-label="Lista de clientes">
       <thead>
         <tr>
           <th>ID</th>
@@ -46,20 +77,21 @@
             <td>{{ cliente.id }}</td>
             <td>{{ cliente.nome }}</td>
             <td>{{ cliente.email }}</td>
-            <td class="centro">{{ cliente.tipo }}</td>
-            <td class="centro">{{ cliente.criado_em | date:"dd/MM/yyyy" }}</td>
-            <td class="centro">
+            <td>{{ cliente.tipo }}</td>
+            <td>{{ cliente.criado_em | date:"dd/MM/yyyy" }}</td>
+            <td>
               @if (cliente.ativo) {
                 <span class="badge badge-ativo">Ativo</span>
               } @else {
                 <span class="badge badge-inativo">Inativo</span>
               }
             </td>
-            <td class="centro">
+            <td>
+              <a [routerLink]="['/clientes', cliente.id, 'editar']" class="btn btn-outline btn-sm">Editar</a>
               @if (cliente.ativo) {
-                <button class="btn-inativar" (click)="inativar(cliente.id)">Inativar</button>
+                <button class="btn btn-danger btn-sm" (click)="inativar(cliente.id)">Inativar</button>
               } @else {
-                <button class="btn-reativar" (click)="reativar(cliente.id)">Reativar</button>
+                <button class="btn btn-success btn-sm" (click)="reativar(cliente.id)">Reativar</button>
               }
             </td>
           </tr>

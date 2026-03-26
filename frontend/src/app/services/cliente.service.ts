@@ -29,4 +29,16 @@ export class ClienteService {
   reativar(id: number): Observable<Cliente> {
     return this.http.post<Cliente>(`${this.apiUrl}/${id}/reativar/`, {});
   }
+
+  criar(dados: Partial<Cliente>): Observable<Cliente> {
+    return this.http.post<Cliente>(`${this.apiUrl}/`, dados);
+  }
+
+  buscar(id: number): Observable<Cliente> {
+    return this.http.get<Cliente>(`${this.apiUrl}/${id}/`);
+  }
+
+  atualizar(id: number, dados: Partial<Cliente>): Observable<Cliente> {
+    return this.http.put<Cliente>(`${this.apiUrl}/${id}/`, dados);
+  }
 }
