@@ -1,4 +1,5 @@
 from django.contrib.admin.sites import AdminSite
+from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
@@ -42,7 +43,12 @@ class ClienteAdminTests(TestCase):
 
 class ClienteApiTests(TestCase):
     def setUp(self):
+        self.user = User.objects.create_user(
+            username="testuser",
+            password="testpass123",
+        )
         self.api_client = APIClient()
+        self.api_client.force_authenticate(user=self.user)
         self.ativo = Cliente.objects.create(
             nome="Ana",
             email="ana@test.com",
@@ -119,3 +125,116 @@ class SeedClientesCommandTests(TestCase):
         call_command("seed_clientes")
         self.assertGreater(Cliente.objects.ativos().count(), 0)
         self.assertGreater(Cliente.objects.inativos().count(), 0)
+
+
+class AuthTests(TestCase):
+    def test_registro_cria_usuario(self):
+        response = self.client.post(
+            "/_allauth/app/v1/auth/signup",
+            data={"username": "novouser", "password": "senha12345"},
+            content_type="application/json",
+        )
+        # allauth com ACCOUNT_LOGIN_ON_SIGNUP nao definido: usuario criado mas sem sessao.
+        # Codigo de status varia conforme versao do allauth (200 ou 401).
+        self.assertIn(response.status_code, [200, 401])
+        self.assertTrue(User.objects.filter(username="novouser").exists())
+
+    def test_login_cria_sessao(self):
+        User.objects.create_user(username="loginuser", password="senha12345")
+        response = self.client.post(
+            "/_allauth/app/v1/auth/login",
+            data={"username": "loginuser", "password": "senha12345"},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn("data", data)
+
+    def test_login_credenciais_invalidas_retorna_400(self):
+        User.objects.create_user(username="loginuser2", password="senha12345")
+        response = self.client.post(
+            "/_allauth/app/v1/auth/login",
+            data={"username": "loginuser2", "password": "senhaerrada"},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_acesso_sem_token_retorna_401(self):
+        client = APIClient()
+        response = client.get(reverse("listar_clientes"))
+        # DRF retorna 401 ou 403 dependendo da classe de autenticacao configurada.
+        # O importante e que o acesso seja bloqueado para usuarios nao autenticados.
+        self.assertIn(response.status_code, [401, 403])
+
+
+class ClienteCrudTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="testuser", password="testpass123"
+        )
+        self.api_client = APIClient()
+        self.api_client.force_authenticate(user=self.user)
+        self.cliente = Cliente.objects.create(
+            nome="Ana", email="ana@crud.com", tipo=TipoCliente.PESSOA_FISICA,
+        )
+
+    def test_criar_cliente(self):
+        response = self.api_client.post(
+            reverse("listar_clientes"),
+            data={"nome": "Novo Cliente", "email": "novo@test.com", "tipo": "PJ"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["nome"], "Novo Cliente")
+        self.assertTrue(response.data["ativo"])
+
+    def test_criar_cliente_email_duplicado_retorna_400(self):
+        response = self.api_client.post(
+            reverse("listar_clientes"),
+            data={"nome": "Duplicado", "email": "ana@crud.com", "tipo": "PF"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("email", response.data)
+
+    def test_criar_cliente_ignora_campo_ativo(self):
+        response = self.api_client.post(
+            reverse("listar_clientes"),
+            data={
+                "nome": "Tentativa Inativo",
+                "email": "tentativa@test.com",
+                "tipo": "PF",
+                "ativo": False,
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(response.data["ativo"])
+
+    def test_detalhe_cliente(self):
+        response = self.api_client.get(
+            reverse("detalhar_cliente", args=[self.cliente.pk])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["nome"], "Ana")
+        self.assertEqual(response.data["email"], "ana@crud.com")
+
+    def test_atualizar_cliente(self):
+        response = self.api_client.put(
+            reverse("detalhar_cliente", args=[self.cliente.pk]),
+            data={"nome": "Ana Atualizada", "email": "ana_nova@test.com", "tipo": "VIP"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.cliente.refresh_from_db()
+        self.assertEqual(self.cliente.nome, "Ana Atualizada")
+        self.assertEqual(self.cliente.email, "ana_nova@test.com")
+        self.assertEqual(self.cliente.tipo, "VIP")
+
+    def test_atualizar_cliente_inexistente_retorna_404(self):
+        response = self.api_client.put(
+            reverse("detalhar_cliente", args=[9999]),
+            data={"nome": "Fantasma", "email": "fantasma@test.com", "tipo": "PF"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 404)
